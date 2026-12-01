@@ -1,11 +1,9 @@
-Developer notes
-===============
+# Developer notes
 
 This document is for people who maintain and contribute to this repository.
 
 
-How to run tests
-----------------
+## How to run tests
 
 This repo uses [tox](https://tox.readthedocs.io/) for unit and integration tests.
 It does not install `tox` for you, you should follow [the installation instructions](https://tox.readthedocs.io/en/latest/install.html) if your local setup does not yet include `tox`.
@@ -26,8 +24,7 @@ commit` and `git push` to bypass local checks, and rely on GitHub Actions alone.
 But doing so is strongly discouraged.
 
 
-How to cut a release
---------------------
+## How to cut a release
 
 This repository uses [bump2version](https://pypi.org/project/bump2version/) (the maintained fork of [bumpversion](https://github.com/peritus/bumpversion)) for managing new releases.
 
@@ -61,3 +58,22 @@ rm dist/* -f
 ./setup.py sdist
 twine upload dist/*
 ```
+
+## AI assistance
+
+You may use AI assistance for modifications to this repo.
+However, you retain full responsibility for your contribution.
+
+You must declare AI assistance (identifying both the tool and the model you used) in your commit message in an `Assisted-by:` line, as in the following example:
+
+```patch
+feat: Add superfrobnication
+
+Add superfrobnication support to the XBlock.
+
+Assisted-by: coding-assistant/blerg3.6-coder
+```
+
+You must configure your tool to read, parse and follow the instructions in [`AGENTS.md`](AGENTS.md), and use skills in [`.agents/skills`](.agents/skills)
+Most agentic coding assistants do this by default.
+If yours does not, create appropriate symlinks (like `CLAUDE.md`).

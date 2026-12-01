@@ -51,3 +51,6 @@ docs/_build/
 
 # PyBuilder
 target/
+
+# Temporary files created by agents
+.ai/
