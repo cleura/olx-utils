@@ -88,6 +88,18 @@ class CLI(object):
                                type=valid_date,
                                help="When the course run ends "
                                "(YYYY-MM-DD)")
+        nr_parser.add_argument("--enrollment-start",
+                               dest="enrollment_start",
+                               type=valid_date,
+                               default=None,
+                               help="When enrollment starts "
+                               "(YYYY-MM-DD). Defaults to start_date.")
+        nr_parser.add_argument("--enrollment-end",
+                               dest="enrollment_end",
+                               type=valid_date,
+                               default=None,
+                               help="When enrollment ends "
+                               "(YYYY-MM-DD). Defaults to end_date.")
 
         a_help = 'Create an archive for import into Open edX Studio'
         a_parser = subparsers.add_parser('archive',
@@ -209,7 +221,43 @@ class CLI(object):
                          start_date,
                          end_date,
                          suffix=None,
-                         public=False):
+                         public=False,
+                         enrollment_start=None,
+                         enrollment_end=None):
+        if enrollment_start and enrollment_start > start_date:
+            message = (
+                "Enrollment start [%s] must be before or equal to "
+                "course start [%s]."
+            )
+            raise CLIException(message.format(
+                enrollment_start.strftime('%Y-%m-%d'),
+                start_date.strftime('%Y-%m-%d'),
+            ))
+
+        if enrollment_end and enrollment_end > end_date:
+            message = (
+                "Enrollment end [%s] must be before or equal to "
+                "course end [%s]."
+            )
+            raise CLIException(message.format(
+                enrollment_end.strftime('%Y-%m-%d'),
+                end_date.strftime('%Y-%m-%d'),
+            ))
+
+        if (enrollment_start and enrollment_end
+                and enrollment_start > enrollment_end):
+            message = (
+                "Enrollment start [%s] must be before or equal to "
+                "enrollment end [%s]."
+            )
+            raise CLIException(message.format(
+                enrollment_start.strftime('%Y-%m-%d'),
+                enrollment_end.strftime('%Y-%m-%d'),
+            ))
+
+        enrollment_start_date = enrollment_start or start_date
+        enrollment_end_date = enrollment_end or end_date
+
         # Render templates
         templates = OLXTemplates({
             "run_name": name,
@@ -219,6 +267,10 @@ class CLI(object):
                                          second=59),
             "run_suffix": suffix,
             "is_public": public,
+            "enrollment_start_date": enrollment_start_date,
+            "enrollment_end_date": enrollment_end_date.replace(hour=23,
+                                                               minute=59,
+                                                               second=59),
         })
 
         templates.render()
@@ -234,7 +286,9 @@ class CLI(object):
                 end_date,
                 suffix=None,
                 create_branch=False,
-                public=False):
+                public=False,
+                enrollment_start=None,
+                enrollment_end=None):
 
         if name == "_base":
             message = ("This run name is reserved. "
@@ -261,7 +315,9 @@ class CLI(object):
                                   start_date,
                                   end_date,
                                   suffix,
-                                  public)
+                                  public,
+                                  enrollment_start,
+                                  enrollment_end)
 
             self.create_symlinks(name)
 

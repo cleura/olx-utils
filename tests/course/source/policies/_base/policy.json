@@ -6,6 +6,8 @@
     "start": "${course.start()}",
     "advertised_start": "${course.start()}",
     "end": "${course.end()}",
+    "enrollment_start": "${course.enrollment_start()}",
+    "enrollment_end": "${course.enrollment_end()}",
     "is_new": true,
     "catalog_visibility": "both",
     "max_student_enrollments_allowed": 20,

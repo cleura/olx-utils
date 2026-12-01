@@ -5,6 +5,8 @@
     "start": "2019-01-01T00:00:00Z",
     "advertised_start": "2019-01-01T00:00:00Z",
     "end": "2019-12-31T23:59:59Z",
+    "enrollment_start": "2019-01-01T00:00:00Z",
+    "enrollment_end": "2019-12-31T23:59:59Z",
     "is_new": true,
     "catalog_visibility": "both",
     "max_student_enrollments_allowed": 20,

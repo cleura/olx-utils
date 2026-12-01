@@ -12,6 +12,8 @@ def new_run(context,
             name='foo',
             start_date='2019-01-01',
             end_date='2019-12-31',
+            enrollment_start=None,
+            enrollment_end=None,
             create_branch=False):
 
     def to_date(s):
@@ -20,7 +22,11 @@ def new_run(context,
     CLI().new_run(name,
                   to_date(start_date),
                   to_date(end_date),
-                  create_branch)
+                  create_branch=create_branch,
+                  enrollment_start=to_date(enrollment_start)
+                  if enrollment_start else None,
+                  enrollment_end=to_date(enrollment_end)
+                  if enrollment_end else None)
 
 
 @task

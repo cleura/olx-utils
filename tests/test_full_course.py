@@ -137,15 +137,24 @@ class CLIFullCourseTestCase(FullCourseTestCase):
                       name,
                       start_date_string,
                       end_date_string,
-                      create_branch=False):
+                      create_branch=False,
+                      enrollment_start=None,
+                      enrollment_end=None):
         os.chdir(self.sourcedir)
-        cmdline = ("olx new-run "
-                   "%s %s %s %s") % ('-b' if create_branch else '',
-                                     name,
-                                     start_date_string,
-                                     end_date_string)
+        flags = []
+        if create_branch:
+            flags.append('-b')
+        cmdline = ['olx', 'new-run'] + flags + [
+            name,
+            start_date_string,
+            end_date_string,
+        ]
+        if enrollment_start:
+            cmdline += ['--enrollment-start', enrollment_start]
+        if enrollment_end:
+            cmdline += ['--enrollment-end', enrollment_end]
 
-        args = shlex.split(cmdline)
+        args = shlex.split(' '.join(cmdline))
         CLI().main(args)
 
     def create_archive(self):
@@ -188,6 +197,51 @@ class CLIFullCourseTestCase(FullCourseTestCase):
                                    "2019-01-01",
                                    "2019-12-31",
                                    True)
+
+    def test_render_course_enrollment_dates(self):
+        self.render_course("foo",
+                           "2019-01-01",
+                           "2019-12-31",
+                           enrollment_start="2019-01-01",
+                           enrollment_end="2019-12-31")
+        self.diff()
+        self.create_archive()
+        self.verify_archive()
+
+    def test_enrollment_start_after_course_start(self):
+        """Enrollment start after course start raises an error."""
+        with self.assertRaises(CLIException):
+            self.render_course("foo",
+                               "2019-01-01",
+                               "2019-12-31",
+                               enrollment_start="2019-06-01")
+
+    def test_enrollment_end_after_course_end(self):
+        """Enrollment end after course end raises an error."""
+        with self.assertRaises(CLIException):
+            self.render_course("foo",
+                               "2019-01-01",
+                               "2019-12-31",
+                               enrollment_end="2020-01-31")
+
+    def test_enrollment_start_after_enrollment_end(self):
+        """Enrollment start after enrollment end raises an error."""
+        with self.assertRaises(CLIException):
+            self.render_course("foo",
+                               "2019-01-01",
+                               "2019-12-31",
+                               enrollment_start="2019-12-01",
+                               enrollment_end="2019-11-01")
+
+    def test_enrollment_start_and_end_valid(self):
+        """Verify enrollment dates apply when valid."""
+        self.render_course("foo",
+                           "2019-01-01",
+                           "2019-12-31",
+                           enrollment_start="2018-12-15",
+                           enrollment_end="2019-11-30")
+        with self.assertRaises(CalledProcessError):
+            self.diff()
 
 
 class CLIGitFullCourseTestCase(CLIFullCourseTestCase):
