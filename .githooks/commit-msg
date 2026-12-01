@@ -1,0 +1,3 @@
+#!/bin/sh -e
+
+tox -e gitlint -- --staged --msg-filename "$1" run-hook

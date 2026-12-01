@@ -17,7 +17,11 @@ jobs:
 
     steps:
     - name: Check out code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
+      with:
+        # Checkout a pull request's HEAD commit instead of the merge
+        # commit, so that gitlint lints the correct commit message.
+        ref: ${{ github.event.pull_request.head.sha }}
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
       with:
@@ -26,7 +30,9 @@ jobs:
       run: |
         pip install tox tox-gh-actions setuptools_scm
     - name: Test with tox
-      run: tox
+      run: |
+        tox -e gitlint
+        tox
     - name: Upload coverage data
       uses: actions/upload-artifact@v4
       with:
